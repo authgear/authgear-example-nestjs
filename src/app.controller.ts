@@ -1,12 +1,23 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
+import { CurrentUser, Public, type AuthgearClaims } from '@authgear/nestjs';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  /** Public route — no token required (whitelisted via @Public()). */
+  @Public()
+  @Get('health')
+  health() {
+    return { status: 'ok' };
+  }
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  /** Protected route — requires a valid Authgear bearer token. */
+  @Get('me')
+  me(@CurrentUser() user: AuthgearClaims) {
+    return {
+      sub: user.sub,
+      isVerified: user.isVerified,
+      isAnonymous: user.isAnonymous,
+      canReauthenticate: user.canReauthenticate,
+    };
   }
 }
